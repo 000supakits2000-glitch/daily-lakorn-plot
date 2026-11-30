@@ -43,7 +43,7 @@ system_instruction = """
 prompt = f"คิดพล็อตละครหลังข่าวความยาว 30 นาที ในแนวทาง: '{selected_theme}' ขอพล็อตที่จัดจ้าน น่าติดตาม มีจุดหักมุมที่คาดไม่ถึง และปลอดภัยตามกฎการออกอากาศทุกประการ"
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.8-flash",  # เปลี่ยนชื่อโมเดลตรงนี้ครับ
     contents=prompt,
     config=types.GenerateContentConfig(
         system_instruction=system_instruction,
