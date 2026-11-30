@@ -1,13 +1,12 @@
 import os
+import time
 import random
 from datetime import datetime, timezone, timedelta
 from google import genai
 from google.genai import types
 
-# เรียกใช้ Client ผ่าน Environment Variable (ตามมาตรฐานความปลอดภัย)
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-# สุ่มธีมละครหลังข่าวยอดฮิต
 themes = [
     "ดราม่าชิงมรดกและธุรกิจครอบครัว (ตระกูลใหญ่ ความลับในอดีต การพิสูจน์ความจริง)",
     "โรแมนติก-ดราม่า พระเอกปากร้ายใจดี กับนางเอกสู้ชีวิต (หนี้สิน การแต่งงานตามสัญญา)",
@@ -42,14 +41,33 @@ system_instruction = """
 
 prompt = f"คิดพล็อตละครหลังข่าวความยาว 30 นาที ในแนวทาง: '{selected_theme}' ขอพล็อตที่จัดจ้าน น่าติดตาม มีจุดหักมุมที่คาดไม่ถึง และปลอดภัยตามกฎการออกอากาศทุกประการ"
 
-response = client.models.generate_content(
-    model="gemini-3.8-flash",  # เปลี่ยนชื่อโมเดลตรงนี้ครับ
-    contents=prompt,
-    config=types.GenerateContentConfig(
-        system_instruction=system_instruction,
-        temperature=0.8,
-    )
-)
+# ลำดับโมเดล: ใช้ 3.8-flash เป็นหลัก หากเซิร์ฟเวอร์เต็ม (503) ให้สลับไปใช้ตัวสำรองอัตโนมัติ
+models_to_try = ["gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-3.8-pro"]
+response = None
+
+for model_name in models_to_try:
+    for attempt in range(3): # ลองใหม่สูงสุด 3 รอบต่อโมเดล
+        try:
+            print(f"กำลังเรียกใช้โมเดล {model_name} (รอบที่ {attempt + 1})...")
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.8,
+                )
+            )
+            break # ถ้าสำเร็จให้ออกจากลูปย่อยทันที
+        except Exception as e:
+            print(f"พบข้อผิดพลาด ({model_name}): {e}")
+            if attempt < 2:
+                time.sleep(15) # พัก 15 วินาทีก่อนลองยิงซ้ำ
+    if response:
+        print(f"สร้างเนื้อหาสำเร็จด้วยโมเดล: {model_name}")
+        break # ถ้าได้คำตอบแล้วให้ออกจากลูปหลักทันที
+
+if not response:
+    raise RuntimeError("ไม่สามารถสร้างพล็อตได้เนื่องจากเซิร์ฟเวอร์มีผู้ใช้งานหนาแน่นทุกโมเดล")
 
 # ใช้เวลาประเทศไทย (UTC+7) สำหรับตั้งชื่อไฟล์
 tz_th = timezone(timedelta(hours=7))
