@@ -1,0 +1,38 @@
+name: Daily Drama Plot Generator
+
+on:
+  schedule:
+    # 22:00 UTC = 05:00 น. เวลาประเทศไทย (UTC+7)
+    - cron: '0 22 * * *'
+  workflow_dispatch: # เพิ่มปุ่มให้กดรันทดสอบเองได้ทันที
+
+permissions:
+  contents: write # อนุญาตให้บอทบันทึกไฟล์ลง Repo ได้
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install google-generativeai
+
+      - name: Run plot generator script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate_plot.py
+
+      - name: Commit and push generated plot
+        run: |
+          git config --global user.name "PlotBot"
+          git config --global user.email "bot@users.noreply.github.com"
+          git add plots/
+          git commit -m "Add daily drama plot $(date +'%Y-%m-%d')" || exit 0
+          git push
