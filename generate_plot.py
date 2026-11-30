@@ -41,12 +41,21 @@ system_instruction = """
 
 prompt = f"คิดพล็อตละครหลังข่าวความยาว 30 นาที ในแนวทาง: '{selected_theme}' ขอพล็อตที่จัดจ้าน น่าติดตาม มีจุดหักมุมที่คาดไม่ถึง และปลอดภัยตามกฎการออกอากาศทุกประการ"
 
-# ลำดับโมเดล: ใช้ 3.8-flash เป็นหลัก หากเซิร์ฟเวอร์เต็ม (503) ให้สลับไปใช้ตัวสำรองอัตโนมัติ
-models_to_try = ["gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-3.8-pro"]
+# ดึงรายชื่อโมเดลที่มีอยู่จริงใน API โดยอัตโนมัติ (ป้องกัน Error 404 ชื่อรุ่นผิด)
+available_models = []
+for m in client.models.list():
+    name = m.name.replace("models/", "")
+    if "gemini" in name and ("flash" in name or "pro" in name) and "vision" not in name and "embedding" not in name:
+        available_models.append(name)
+
+# จัดลำดับให้ gemini-3.8-flash เป็นตัวเลือกแรกเสมอ ตามด้วยรุ่นอื่นๆ ที่บัญชีใช้งานได้จริง
+models_to_try = ["gemini-3.8-flash"] + [m for m in available_models if m != "gemini-3.8-flash"]
+print("รายชื่อโมเดลที่พร้อมใช้งาน:", models_to_try)
+
 response = None
 
 for model_name in models_to_try:
-    for attempt in range(3): # ลองใหม่สูงสุด 3 รอบต่อโมเดล
+    for attempt in range(2): # ลองรุ่นละ 2 รอบ
         try:
             print(f"กำลังเรียกใช้โมเดล {model_name} (รอบที่ {attempt + 1})...")
             response = client.models.generate_content(
@@ -57,17 +66,21 @@ for model_name in models_to_try:
                     temperature=0.8,
                 )
             )
-            break # ถ้าสำเร็จให้ออกจากลูปย่อยทันที
+            break
         except Exception as e:
-            print(f"พบข้อผิดพลาด ({model_name}): {e}")
-            if attempt < 2:
-                time.sleep(15) # พัก 15 วินาทีก่อนลองยิงซ้ำ
+            err_msg = str(e)
+            print(f"พบข้อผิดพลาด ({model_name}): {err_msg}")
+            # หากโควตาเต็ม (429) หรือหาโมเดลไม่เจอ (404) ให้ข้ามไปโมเดลถัดไปทันทีโดยไม่ต้องรอ
+            if "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg or "404" in err_msg:
+                break
+            if attempt < 1:
+                time.sleep(10)
     if response:
         print(f"สร้างเนื้อหาสำเร็จด้วยโมเดล: {model_name}")
-        break # ถ้าได้คำตอบแล้วให้ออกจากลูปหลักทันที
+        break
 
 if not response:
-    raise RuntimeError("ไม่สามารถสร้างพล็อตได้เนื่องจากเซิร์ฟเวอร์มีผู้ใช้งานหนาแน่นทุกโมเดล")
+    raise RuntimeError("ไม่สามารถสร้างพล็อตได้ เนื่องจากโควตาเต็มหรือเซิร์ฟเวอร์หนาแน่นทุกโมเดล")
 
 # ใช้เวลาประเทศไทย (UTC+7) สำหรับตั้งชื่อไฟล์
 tz_th = timezone(timedelta(hours=7))
