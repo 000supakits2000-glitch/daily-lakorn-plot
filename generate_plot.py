@@ -45,8 +45,13 @@ system_instruction = """
 6. **ฉากไฮไลต์ประจำเรื่อง (Signature Scene):** บรรยายฉากจำที่คนดูต้องเอาไปพูดถึงในโซเชียล 1 ฉาก
 7. **Prompt เจนภาพตัวละคร (Character Image Prompts - ภาษาอังกฤษ):**
    เขียน Prompt ภาษาอังกฤษแยกตามตัวละครหลักแต่ละตัวในข้อ 4 โดยใส่ใน Code Block เพื่อให้คัดลอกไปใช้กับ Meta AI / Google Flow ได้ทันที ระบุครบทั้ง: อายุ, เชื้อชาติไทย, หน้าตา, ทรงผม, การแต่งกายตามอาชีพและบุคลิก, สีหน้า, ฉากหลัง, แสงสไตล์ละครหลังข่าวไทย (photorealistic, cinematic Thai TV drama lighting, 9:16 vertical portrait, clean safe clothing)
-8. **Prompt ทำวิดีโอ (Image-to-Video Prompts - ภาษาอังกฤษ):**
-   เขียน Prompt ภาษาอังกฤษสำหรับนำไปใส่ช่อง Animate/Video ของ Meta AI หรือ Google Flow โดยจับคู่กับภาพตัวละครแต่ละตัวในข้อ 7 (ใส่ใน Code Block แยกตามตัวละคร) ระบุครบทั้ง: การเคลื่อนไหวของตัวละครที่เป็นธรรมชาติ (natural subtle motion, blinking, breathing, head turn), สีหน้าอารมณ์ที่ตรงบทบาท, และมุมกล้อง (slow cinematic push-in / dolly shot, shallow depth of field, smooth motion, 9:16 vertical, no distorted face)
+8. **Prompt ทำวิดีโอ Image-to-Video แบบละเอียด (Shot-by-Shot):**
+   เขียน Prompt ภาษาอังกฤษแบบละเอียดสำหรับนำไปใช้ใน Meta AI หรือ Google Flow (อัตราส่วน 9:16) โดยอ้างอิงจากเหตุการณ์จริงในข้อ 5 (เบรก 1, เบรก 2, และเบรก 3) อย่างน้อย **6-8 ช็อตสำคัญ** (เรียงตามลำดับเรื่องราว) ใส่ใน Code Block แยกแต่ละช็อต โดยระบุครบทั้ง:
+   - **ช็อตและตัวละครที่ใช้อ้างอิง** (เช่น ฉากเปิดเบรก 1 — ใช้ภาพตัวละคร X)
+   - **Camera Movement & Framing** (เช่น Slow push-in, tracking shot, over-the-shoulder close-up, rack focus)
+   - **Subject Action & Micro-expressions** (การขยับตัว สีหน้า แววตา การหายใจ การกะพริบตาที่เป็นธรรมชาติ)
+   - **Environment & Lighting** (ฉากหลัง โบเก้ แสงสไตล์ละครหลังข่าวไทย)
+   - **Quality Keywords** (smooth realistic motion, photorealistic, cinematic Thai primetime drama, 9:16 vertical, no distorted faces)
 """
 
 prompt = f"คิดพล็อตละครหลังข่าวความยาว 30 นาที ในแนวทาง: '{selected_theme}' ขอพล็อตที่จัดจ้าน น่าติดตาม มีจุดหักมุมที่คาดไม่ถึง และปลอดภัยตามกฎการออกอากาศทุกประการ"
